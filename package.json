@@ -50,8 +50,8 @@
   "devDependencies": {
     "typescript": "7.0.2",
     "esbuild": "0.28.2",
-    "playwright": "1.65.1",
-    "prettier": "3.10.1"
+    "playwright": "1.65.2",
+    "prettier": "3.10.2"
   },
   "engines": {
     "node": ">=24"
