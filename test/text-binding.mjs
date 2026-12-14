@@ -1,6 +1,24 @@
 import { inspect } from "../dist/index.js";
 import { svg, success, equal, semantics } from "./support.mjs";
 
+export function sharedLineBreaks() {
+  const source = svg(
+    '<text data-svt-text="note">Pier</text>' +
+      '<text><tspan data-svt-text="note">Terminal</tspan></text>',
+  );
+  const template = success(inspect(source));
+  equal(template.inputs.length, 1);
+  equal(template.inputs[0].default.state, "mixed");
+  const value = "North\n\nSouth\\nWest & <Pier>";
+  const result = success(template.bind([{ kind: "text", key: "note", value }]));
+  const rebound = success(inspect(result.svg));
+  equal(
+    rebound.inputs[0].targets.map((target) => target.default.raw),
+    [value, value],
+  );
+  equal(semantics(success(template.bind([])).svg), semantics(source));
+}
+
 export function fragmentedText(count = 12) {
   const fragments = "<![CDATA[x]]><!--keep--><?p keep?>".repeat(count);
   const source = svg(

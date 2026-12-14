@@ -79,6 +79,32 @@ Each bind starts from the captured template. Omitted keys preserve authored cont
 string is an explicit replacement. `BoundSvg.svg` is the complete output string and `toUtf8()`
 returns a fresh byte array on every call.
 
+### Newline handling and escaping
+
+Use Return or paste a line break in a plain text editor. Keep backslashes literal, including
+paths like `C:\notes`. If an editor supports escape sequences, let the user select that mode
+explicitly. Preserve existing breaks when switching controls.
+
+| Input                                   | Line feed between words              | Literal backslash followed by n |
+| --------------------------------------- | ------------------------------------ | ------------------------------- |
+| Plain text field                        | Press Return between North and South | `North\nSouth`                  |
+| JSON string                             | `"North\nSouth"`                     | `"North\\nSouth"`               |
+| JavaScript or TypeScript string literal | `"North\nSouth"`                     | `"North\\nSouth"`               |
+
+Pass the decoded string directly to the binder. A second decoding pass would turn a literal
+`\n` into a break and could corrupt a path. The binder handles XML escaping. To check the result,
+compare the parsed text content before judging the rendered lines.
+
+In a macOS test of the same SVG text with a line feed, Firefox 159.0 drew two lines with
+`white-space: pre`, `pre-line` and `pre-wrap`. Chromium 159.0.8154.6 and WebKit 27.2 drew one.
+All three drew one line with `normal` and two with explicitly positioned `tspan` elements.
+For predictable placement, give each line its own positioned text target and key.
+
+**Watch this space.** [SVG 2 §11.6.1](https://www.w3.org/TR/SVG2/text.html#TextLayoutPreMultiline)
+describes forced breaks for `pre` and `pre-line`. [SVG 2 whitespace handling](https://www.w3.org/TR/SVG2/text.html#TextWhiteSpace)
+uses the [CSS Text rules](https://www.w3.org/TR/css-text-3/#white-space-property) for `pre-wrap`.
+Check the final renderer when its version changes.
+
 ## Results and errors
 
 `Result<T>` is `{ ok: true, value: T }` or `{ ok: false, error: SvtError }`. Failures expose no

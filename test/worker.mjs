@@ -2,7 +2,11 @@ import { inspect, defaultInspectionLimits } from "../dist/index.js";
 import { canonical, svg, success, equal, semantics } from "./support.mjs";
 import fixtures from "../artifacts/fixtures.json";
 import { replacementCharacter } from "./xml-preservation.mjs";
-import { fragmentedText, textPositions } from "./text-binding.mjs";
+import {
+  fragmentedText,
+  sharedLineBreaks,
+  textPositions,
+} from "./text-binding.mjs";
 import { interpretationCases } from "./interpretation-cases.mjs";
 const result = canonical(fixtures);
 const check = (name, run) => {
@@ -13,6 +17,10 @@ const check = (name, run) => {
     result.results.push({ name, ok: false, error: String(e) });
   }
 };
+check(
+  "Shared text preserves line feeds and literal backslashes",
+  sharedLineBreaks,
+);
 check("Authored paint and image interpretation profile", interpretationCases);
 check("Worker globals", () => {
   for (const name of ["DOMParser", "document", "Buffer", "process"])
