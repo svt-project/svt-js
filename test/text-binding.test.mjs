@@ -1,8 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Node } from "@xmldom/xmldom";
-import { fragmentedText, textPositions } from "./text-binding.mjs";
+import {
+  fragmentedText,
+  sharedLineBreaks,
+  textPositions,
+} from "./text-binding.mjs";
 
+test(
+  "Shared text preserves line feeds and literal backslashes",
+  sharedLineBreaks,
+);
 test(
   "text binding preserves sibling order, empty values, and other hooks",
   textPositions,
